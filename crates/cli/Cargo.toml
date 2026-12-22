@@ -1,0 +1,13 @@
+[package]
+name = "scholar-ps-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "scholar-ps-cli"
+path = "src/main.rs"
+
+[dependencies]
+scholar-ps-scraper.workspace = true
+serde_json.workspace = true
