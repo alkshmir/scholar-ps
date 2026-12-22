@@ -116,10 +116,59 @@ jobs:
           path: out
           retention-days: 1
 
+  build-macos:
+    name: Build macOS (${{ matrix.arch }})
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            target: aarch64-apple-darwin
+          - arch: amd64
+            target: x86_64-apple-darwin
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          target: ${{ matrix.target }}
+          cache-key: macos-${{ matrix.arch }}
+
+      - name: Build macOS binaries
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          cargo build --release --locked --target "$TARGET" -p scholar-ps-server -p scholar-ps-cli
+          strip "target/${TARGET}/release/scholar-ps-server" "target/${TARGET}/release/scholar-ps-cli"
+          codesign --force --sign - "target/${TARGET}/release/scholar-ps-server" "target/${TARGET}/release/scholar-ps-cli"
+
+      - name: Package archives
+        env:
+          ARCH: ${{ matrix.arch }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p out/archives
+          tar -czf "out/archives/scholar-ps-cli-darwin-${ARCH}.tar.gz" -C "target/${TARGET}/release" scholar-ps-cli
+          tar -czf "out/archives/scholar-ps-server-darwin-${ARCH}.tar.gz" -C "target/${TARGET}/release" scholar-ps-server
+          ls -la out/archives
+
+      - name: Upload per-arch macOS outputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-macos-${{ matrix.arch }}
+          path: out
+          retention-days: 1
+
   merge:
     name: Merge Multi-Arch Manifests & Publish Assets
     needs:
       - build
+      - build-macos
     runs-on: ubuntu-24.04
     permissions:
       contents: write
