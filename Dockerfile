@@ -42,13 +42,6 @@ RUN --mount=type=cache,id=cargo-registry-${TARGETARCH},target=/usr/local/cargo/r
     && cp target/release/scholar-ps-cli /out/scholar-ps-cli \
     && strip /out/scholar-ps-server /out/scholar-ps-cli
 
-FROM builder AS build-binaries
-ARG TARGETARCH
-RUN --mount=type=cache,id=cargo-registry-${TARGETARCH},target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=cargo-git-${TARGETARCH},target=/usr/local/cargo/git,sharing=locked \
-    cargo build --release --locked -p scholar-ps-server -p scholar-ps-cli \
-    && strip target/release/scholar-ps-server target/release/scholar-ps-cli
-
 FROM scratch AS binaries
 COPY --from=build-binaries /out/scholar-ps-server /scholar-ps-server
 COPY --from=build-binaries /out/scholar-ps-cli /scholar-ps-cli
