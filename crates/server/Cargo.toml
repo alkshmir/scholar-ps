@@ -1,0 +1,14 @@
+[package]
+name = "scholar-ps-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "scholar-ps-server"
+path = "src/main.rs"
+
+[dependencies]
+scholar-ps-scraper.workspace = true
+serde_json.workspace = true
+tiny_http.workspace = true

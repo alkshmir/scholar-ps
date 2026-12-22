@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/scraper",
+    "crates/cli",
+    "crates/server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+encoding_rs = "0.8"
+scraper = "0.23"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+tiny_http = "0.12"
+ureq = { version = "3", features = ["cookies"] }
+scholar-ps-scraper = { path = "crates/scraper" }
